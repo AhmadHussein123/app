@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir web-app && cd web-app
           mkdir www
-          # نسخ جميع ملفات موقعك الحقيقية داخل التطبيق لمنع الشاشة البيضاء
+          # نسخ جميع ملفات موقعك (HTML, CSS, JS) إلى داخل التطبيق
           cp -r ../* www/ 2>/dev/null || true
           rm -rf www/web-app www/.git www/.github
           
@@ -35,19 +35,13 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "مهندسين" "com.mohandeseen.app" --web-dir=www
           
-          # إعداد الاتصال المباشر بموقعك مع السماح بالتنقل الداخلي
+          # إعداد التطبيق ليعمل محلياً من ملفاتك مباشرة بدون شاشة بيضاء
           node -e '
             const fs = require("fs");
-            const siteUrl = "https://" + "ahmadhussein123.github.io" + "/app/";
             const config = {
               appId: "com.mohandeseen.app",
               appName: "مهندسين",
               webDir: "www",
-              server: {
-                url: siteUrl,
-                cleartext: true,
-                allowNavigation: ["*"]
-              },
               android: {
                 allowMixedContent: true
               }
@@ -55,6 +49,7 @@ jobs:
             fs.writeFileSync("capacitor.config.json", JSON.stringify(config, null, 2));
           '
           npx cap add android
+          npx cap copy android
 
       - name: Build Debug APK
         run: |
