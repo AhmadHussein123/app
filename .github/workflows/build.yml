@@ -31,15 +31,16 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "مهندسين" "com.mohandeseen.app" --web-dir=www
           
-          # ربط التطبيق برابط موقعك الكامل ليعمل بالإنترنت مباشرة
+          # تجميع الرابط برمجياً لمنع اختصاره أثناء النسخ
           node -e '
             const fs = require("fs");
+            const siteUrl = "https://" + "ahmadhussein123.github.io" + "/app/";
             const config = {
               appId: "com.mohandeseen.app",
               appName: "مهندسين",
               webDir: "www",
               server: {
-                url: "https://github.io",
+                url: siteUrl,
                 cleartext: true
               }
             };
