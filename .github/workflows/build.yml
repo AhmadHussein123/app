@@ -26,12 +26,16 @@ jobs:
       - name: Initialize Capacitor Project
         run: |
           mkdir web-app && cd web-app
-          mkdir www && echo "<h1>Loading...</h1>" > www/index.html
+          mkdir www
+          # نسخ جميع ملفات موقعك الحقيقية داخل التطبيق لمنع الشاشة البيضاء
+          cp -r ../* www/ 2>/dev/null || true
+          rm -rf www/web-app www/.git www/.github
+          
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "مهندسين" "com.mohandeseen.app" --web-dir=www
           
-          # تجميع الرابط برمجياً لمنع اختصاره أثناء النسخ
+          # إعداد الاتصال المباشر بموقعك مع السماح بالتنقل الداخلي
           node -e '
             const fs = require("fs");
             const siteUrl = "https://" + "ahmadhussein123.github.io" + "/app/";
@@ -41,7 +45,11 @@ jobs:
               webDir: "www",
               server: {
                 url: siteUrl,
-                cleartext: true
+                cleartext: true,
+                allowNavigation: ["*"]
+              },
+              android: {
+                allowMixedContent: true
               }
             };
             fs.writeFileSync("capacitor.config.json", JSON.stringify(config, null, 2));
